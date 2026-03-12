@@ -1,4 +1,5 @@
 const initialState = {
-moviesApp:[]
-}
+  cartCount: 0,
+  addedProducts: [],
+};
 export default initialState;

@@ -1,25 +1,69 @@
-import React from 'react'
+import React, { useEffect, useState } from "react";
+import "./App.css";
+import { addToCart } from "./redux/actionCreator";
+import { useDispatch, useSelector } from "react-redux";
+const App = () => {
+  const [products, setProducts] = useState([]);
+  const prodList = useSelector((state) => state.addedProducts);
+  console.log(prodList);
 
-export default function App() {
-useEffect(()=>{
-  async function getMovies(val){
-    let data = await fetch(`https://api.themoviedb.org/3/movie/${val}?api_key=30a8b0231cf997e6db1de034a4c154b8`)
-let res = await data.json()
-console.log(res);
-
-  }
-  getMovies()
-},[])
+  useEffect(() => {
+    async function getData() {
+      let res = await fetch("https://dummyjson.com/products");
+      let data = await res.json();
+      console.log(data.products);
+      setProducts(data.products);
+    }
+    getData();
+  }, []);
+  const dispatch = useDispatch();
   return (
-    <div>App
+    <div className="container">
+      {products.length > 0 ? (
+        products.map((prod) => {
+          return (
+            <div className="product">
+              <img src={prod.images[0]} alt="" />
+              <p>{prod.title}</p>
+              <p>₹{prod.price}</p>
+              <p style={{ color: prod.stock > 10 ? "green" : "red" }}>
+                Stock left : {prod.stock}
+              </p>
+              <button
+                onClick={() => {
+                  let count = 0;
+                  let ifFound = prodList.filter((prodn) => {
+                    return prodn.prod_name == prod.title;
+                  });
+                  console.log(ifFound);
 
-<Link><button>popular</button></Link>
-<Link><button>upcoming</button></Link>
-<Link><button>now playing</button></Link>
-<Link><button>top rated</button></Link>
+                  if (ifFound.length > 0) {
+                    count = ifFound[ifFound.length - 1].prodCount;
+                  }
 
-
-
+                  if (prod.stock > 0) {
+                    dispatch(
+                      addToCart({
+                        prod_name: prod.title,
+                        prodCount: count + 1,
+                      }),
+                    );
+                    prod.stock -= 1;
+                  } else {
+                    alert("out of stock");
+                  }
+                }}
+              >
+                add to cart
+              </button>
+            </div>
+          );
+        })
+      ) : (
+        <p>loading...</p>
+      )}
     </div>
-  )
-}
+  );
+};
+
+export default App;
